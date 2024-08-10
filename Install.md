@@ -15,3 +15,12 @@ cargo install vproxy
 ```bash
 docker run --rm -it ghcr.io/0x676e67/vproxy:latest run http
 ```
+
+- Compile
+
+To compile on a Linux machine (e.g., Ubuntu):
+
+```shell
+git clone https://github.com/0x676e67/vproxy.git && cd vproxy
+cargo build --release
+```

@@ -1,3 +1,4 @@
+## Note
 
 You run the program with sudo, it will automatically configure `sysctl net.ipv6.ip_nonlocal_bind=1` and `ip route add local 2001:470:e953::/48` dev lo for you. If you do not run it with sudo, you will need to configure these manually.
 
@@ -41,4 +42,67 @@ while true; do curl -x http://127.0.0.1:8100 -s https://api.ip.sb/ip -A Mozilla;
 2001:470:e953:98f6:cb40:9dfd:c7ab:18c4
 2001:470:e953:f1d7:eb68:cc59:b2d0:2c6f
 
+```
+
+# Examples
+
+- Http proxy session with username and password:
+
+```shell
+vproxy run --bind 127.0.0.1:8101 -i 2001:470:70c6::/48 http -u test -p test
+
+$ for i in `seq 1 10`; do curl -x "http://test-session-123456789:test@127.0.0.1:8101" https://api6.ipify.org; done
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+$ for i in `seq 1 10`; do curl -x "http://test-session-987654321:test@127.0.0.1:8101" https://api6.ipify.org; done
+2001:470:70c6:41d0:14fd:d025:835a:d102
+2001:470:70c6:41d0:14fd:d025:835a:d102
+2001:470:70c6:41d0:14fd:d025:835a:d102
+```
+
+- Http proxy session with passwordless authorization:
+
+```shell
+vproxy run --bind 127.0.0.1:8101 -w 127.0.0.1 -i 2001:470:70c6::/48 http
+
+$ for i in `seq 1 3`; do curl --proxy-header "session-id: 123456789" -x "http://159.223.22.161:8101" https://api6.ipify.org; done
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+for i in `seq 1 3`; do curl --proxy-header "session-id: 987654321" -x "http://159.223.22.161:8101" https://api6.ipify.org; done
+2001:470:70c6:41d0:14fd:d025:835a:d102
+2001:470:70c6:41d0:14fd:d025:835a:d102
+2001:470:70c6:41d0:14fd:d025:835a:d102
+```
+
+- Socks5 proxy session with username and password
+
+```shell
+vproxy run --bind 127.0.0.1:8101 -i 2001:470:70c6::/48 socks5 -u test -p test
+
+$ for i in `seq 1 3`; do curl -x "socks5h://test-session-123456789:test@127.0.0.1:8101" https://api6.ipify.org; done
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+$ for i in `seq 1 3`; do curl -x "socks5h://test-session-987654321:test@127.0.0.1:8101" https://api6.ipify.org; done
+2001:470:70c6:41d0:14fd:d025:835a:d102
+2001:470:70c6:41d0:14fd:d025:835a:d102
+2001:470:70c6:41d0:14fd:d025:835a:d102
+
+```
+
+- TTL proxy session with username and password
+
+```shell
+vproxy run --bind 127.0.0.1:8101 -i 2001:470:70c6::/48 socks5 -u test -p test
+
+$ for i in `seq 1 3`; do curl -x "socks5h://test-ttl-2:test@127.0.0.1:8101" https://api6.ipify.org; done
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f5
+2001:470:70c6:93ee:9b7c:b4f9:4913:22f6
+$ for i in `seq 1 3`; do curl -x "socks5h://test-ttl-2:test@127.0.0.1:8101" https://api6.ipify.org; done
+2001:470:70c6:41d0:14fd:d025:835a:d102
+2001:470:70c6:41d0:14fd:d025:835a:d102
+2001:470:70c6:41d0:14fd:d025:835a:d105
 ```
